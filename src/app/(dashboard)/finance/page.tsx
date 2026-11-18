@@ -231,7 +231,7 @@ export default function FinancePage() {
         title="Manajemen Keuangan & Arus Kas"
         subtitle="Pantau pemasukan, pengeluaran operasional, integrasi pembelian bahan, dan perhitungan laba/rugi"
       />
-      <div className="p-6 space-y-6 max-w-7xl">
+      <div className="p-6 space-y-6 w-full">
         {/* Finance KPI cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card className="border shadow-sm">
@@ -393,7 +393,7 @@ export default function FinancePage() {
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenDetail(trx)}
-                              className="h-8 px-2.5 text-xs gap-1 border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                              className="h-8 px-2.5 text-xs gap-1 border-orange-200 text-orange-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                               title="Lihat Bukti Transaksi"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -404,7 +404,7 @@ export default function FinancePage() {
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenEdit(trx)}
-                              className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+                              className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                               title="Edit Transaksi"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -415,7 +415,7 @@ export default function FinancePage() {
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenDelete(trx)}
-                              className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                              className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                               title="Hapus Transaksi"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

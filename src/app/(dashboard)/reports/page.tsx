@@ -93,7 +93,7 @@ export default function ReportsPage() {
         title="Laporan & Ekspor Data"
         subtitle="Unduh dan cetak laporan stok, pengadaan, pemakaian, dan keuangan dalam format Excel & PDF"
       />
-      <div className="p-6 space-y-6 max-w-7xl">
+      <div className="p-6 space-y-6 w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {reportCards.map((card, idx) => {
             const Icon = card.icon;

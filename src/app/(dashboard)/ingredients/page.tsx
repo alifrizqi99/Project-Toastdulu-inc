@@ -269,7 +269,7 @@ export default function IngredientsPage() {
         title="Bahan Baku & Persediaan"
         subtitle="Kelola data bahan baku, kategori, satuan, dan pantau stok minimum"
       />
-      <div className="p-6 space-y-6 max-w-7xl">
+      <div className="p-6 space-y-6 w-full">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1 max-w-md">
             <div className="relative flex-1">
@@ -367,7 +367,7 @@ export default function IngredientsPage() {
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenDetail(item)}
-                              className="h-8 px-2.5 text-xs gap-1 border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                              className="h-8 px-2.5 text-xs gap-1 border-orange-200 text-orange-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                               title="Lihat Detail Bahan"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -378,7 +378,7 @@ export default function IngredientsPage() {
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenEdit(item)}
-                              className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+                              className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                               title="Edit Bahan"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -389,7 +389,7 @@ export default function IngredientsPage() {
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenDelete(item)}
-                              className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                              className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                               title="Hapus Bahan"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

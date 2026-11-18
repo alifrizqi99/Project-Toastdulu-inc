@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Search, Check, AlertTriangle, ShoppingCart, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Bell, Check, AlertTriangle, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface HeaderProps {
@@ -14,7 +13,6 @@ interface HeaderProps {
 export function Header({
   title = "Dashboard",
   subtitle = "Selamat datang di Sistem Informasi TOAST,inc",
-  onSearch,
 }: HeaderProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(3);
@@ -58,15 +56,6 @@ export function Header({
       </div>
 
       <div className="flex items-center gap-4 relative">
-        <div className="relative w-64 hidden sm:block">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
-          <Input
-            placeholder="Cari data..."
-            onChange={(e) => onSearch?.(e.target.value)}
-            className="pl-9 h-9 bg-background/50 border-input text-xs"
-          />
-        </div>
-
         {/* Bell Button */}
         <div className="relative">
           <Button
@@ -152,6 +141,17 @@ export function Header({
               </div>
             </>
           )}
+        </div>
+
+        {/* User Profile Pill */}
+        <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l">
+          <div className="w-8 h-8 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold text-xs ring-1 ring-amber-500/20">
+            AD
+          </div>
+          <div className="text-left hidden md:block">
+            <p className="text-xs font-semibold text-foreground leading-none">Admin TOAST,inc</p>
+            <p className="text-[10px] text-muted-foreground leading-none mt-1">admin@toastinc.com</p>
+          </div>
         </div>
       </div>
     </header>

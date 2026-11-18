@@ -12,11 +12,8 @@ import {
   TrendingUp,
   TrendingDown,
   DollarSign,
-  ShoppingCart,
-  CookingPot,
   ArrowUpRight,
   ArrowDownRight,
-  Plus,
   ArrowRight,
 } from "lucide-react";
 
@@ -98,32 +95,7 @@ export default function DashboardPage() {
         title="Ringkasan Operasional"
         subtitle="Pantau stok bahan, pengeluaran, dan penjualan TOAST,inc secara real-time"
       />
-      <div className="p-6 space-y-6 max-w-7xl">
-        {/* Quick Action Buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-muted/40 rounded-xl border">
-          <div className="text-sm font-medium text-foreground">Aksi Cepat Sistem:</div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href="/purchases">
-              <Button size="sm" className="gap-1.5 bg-amber-600 hover:bg-amber-700 text-white">
-                <ShoppingCart className="w-3.5 h-3.5" />
-                Catat Pembelian
-              </Button>
-            </Link>
-            <Link href="/usages">
-              <Button size="sm" variant="outline" className="gap-1.5 border-amber-600 text-amber-700 hover:bg-amber-50">
-                <CookingPot className="w-3.5 h-3.5" />
-                Catat Pemakaian
-              </Button>
-            </Link>
-            <Link href="/finance">
-              <Button size="sm" variant="outline" className="gap-1.5 border-emerald-600 text-emerald-700 hover:bg-emerald-50">
-                <Plus className="w-3.5 h-3.5" />
-                Catat Transaksi
-              </Button>
-            </Link>
-          </div>
-        </div>
-
+      <div className="p-6 space-y-6 w-full">
         {/* KPI Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((item, index) => {

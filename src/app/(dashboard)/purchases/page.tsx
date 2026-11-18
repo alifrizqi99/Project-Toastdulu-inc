@@ -132,8 +132,7 @@ export default function PurchasesPage() {
   ];
 
   const handleOpenAdd = () => {
-    const randomSuffix = Math.floor(100 + Math.random() * 900);
-    setInvoiceNumber(`PO-20261105-${randomSuffix}`);
+    setInvoiceNumber("");
     setPurchaseDate(new Date().toISOString().slice(0, 10));
     setSupplierName(suppliersList[0]);
     setNotes("");
@@ -288,7 +287,7 @@ export default function PurchasesPage() {
         title="Pembelian Bahan Baku"
         subtitle="Catat pengadaan bahan, penambahan stok otomatis, dan integrasi pengeluaran keuangan"
       />
-      <div className="p-6 space-y-6 max-w-7xl">
+      <div className="p-6 space-y-6 w-full">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
@@ -319,14 +318,13 @@ export default function PurchasesPage() {
                   <TableHead>Supplier</TableHead>
                   <TableHead>Jumlah Item</TableHead>
                   <TableHead>Total Pembelian</TableHead>
-                  <TableHead>Status Stok & Biaya</TableHead>
                   <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredPurchases.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                       Tidak ada riwayat pembelian yang sesuai.
                     </TableCell>
                   </TableRow>
@@ -354,11 +352,6 @@ export default function PurchasesPage() {
                       <TableCell className="font-bold text-foreground">
                         {formatRupiah(item.totalAmount)}
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="success" className="text-[11px]">
-                          Stok + Pengeluaran Terhubung
-                        </Badge>
-                      </TableCell>
                       <TableCell className="text-right">
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <Button
@@ -366,7 +359,7 @@ export default function PurchasesPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenDetail(item)}
-                            className="h-8 px-2.5 text-xs gap-1 border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-orange-200 text-orange-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Lihat Rincian Invoice"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -377,7 +370,7 @@ export default function PurchasesPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenEdit(item)}
-                            className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Edit Invoice"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -388,7 +381,7 @@ export default function PurchasesPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenDelete(item)}
-                            className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Batalkan / Hapus Transaksi"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -504,6 +497,7 @@ export default function PurchasesPage() {
               <Input
                 id="inv-no"
                 required
+                placeholder="Contoh: PO-20261105-001"
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
               />
@@ -647,10 +641,11 @@ export default function PurchasesPage() {
         <form onSubmit={handleSaveEdit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="edit-inv-no">Nomor Invoice</Label>
+              <Label htmlFor="edit-inv-no">Nomor Invoice *</Label>
               <Input
                 id="edit-inv-no"
                 required
+                placeholder="Contoh: PO-20261105-001"
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
               />

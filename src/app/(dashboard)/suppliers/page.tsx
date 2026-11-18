@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Table,
   TableBody,
@@ -211,13 +212,26 @@ export default function SuppliersPage() {
       s.items.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  const totalPages = Math.ceil(filteredSuppliers.length / ITEMS_PER_PAGE) || 1;
+  const paginatedSuppliers = filteredSuppliers.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
   return (
     <>
       <Header
         title="Manajemen Supplier"
         subtitle="Kelola data mitra penyedia bahan baku dan pantau tingkat keandalan supplier"
       />
-      <div className="p-6 space-y-6 max-w-7xl">
+      <div className="p-6 space-y-6 w-full">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
@@ -255,10 +269,10 @@ export default function SuppliersPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredSuppliers.map((supplier, idx) => (
+                  paginatedSuppliers.map((supplier, idx) => (
                     <TableRow key={supplier.id}>
                       <TableCell className="font-medium text-muted-foreground">
-                        {idx + 1}
+                        {(currentPage - 1) * ITEMS_PER_PAGE + idx + 1}
                       </TableCell>
                       <TableCell>
                         <div className="font-semibold text-foreground">
@@ -295,7 +309,7 @@ export default function SuppliersPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenDetail(supplier)}
-                            className="h-8 px-2.5 text-xs gap-1 border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-orange-200 text-orange-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Lihat Detail Supplier"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -306,7 +320,7 @@ export default function SuppliersPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenEdit(supplier)}
-                            className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Edit Data Supplier"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -317,7 +331,7 @@ export default function SuppliersPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenDelete(supplier)}
-                            className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Hapus Supplier"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -330,6 +344,13 @@ export default function SuppliersPage() {
                 )}
               </TableBody>
             </Table>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              totalItems={filteredSuppliers.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+            />
           </CardContent>
         </Card>
       </div>

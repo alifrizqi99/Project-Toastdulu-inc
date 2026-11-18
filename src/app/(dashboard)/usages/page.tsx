@@ -118,10 +118,9 @@ export default function UsagesPage() {
   ];
 
   const handleOpenAdd = () => {
-    const randomSuffix = Math.floor(10 + Math.random() * 90);
-    setUsageCode(`USE-20261105-${randomSuffix}`);
+    setUsageCode("");
     setUsageDate(new Date().toISOString().slice(0, 10));
-    setOperator("Admin TOAST,inc");
+    setOperator("");
     setNotes("");
     setFormItems([{ ingredient: "Roti Tawar Premium", quantity: 2, unit: "Pack" }]);
     setIsAddOpen(true);
@@ -252,7 +251,7 @@ export default function UsagesPage() {
         title="Pemakaian Bahan"
         subtitle="Catat penggunaan bahan baku untuk produksi sandwich dan kurangi persediaan secara otomatis"
       />
-      <div className="p-6 space-y-6 max-w-7xl">
+      <div className="p-6 space-y-6 w-full">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
@@ -322,7 +321,7 @@ export default function UsagesPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenDetail(item)}
-                            className="h-8 px-2.5 text-xs gap-1 border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-orange-200 text-orange-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Lihat Detail Pemakaian"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -333,7 +332,7 @@ export default function UsagesPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenEdit(item)}
-                            className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Edit Pemakaian"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -344,7 +343,7 @@ export default function UsagesPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenDelete(item)}
-                            className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                            className="h-8 px-2.5 text-xs gap-1 border-rose-200 text-rose-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 active:bg-amber-700 transition-colors"
                             title="Hapus Pemakaian"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -442,6 +441,7 @@ export default function UsagesPage() {
               <Input
                 id="use-code"
                 required
+                placeholder="Contoh: USE-20261105-01"
                 value={usageCode}
                 onChange={(e) => setUsageCode(e.target.value)}
               />
@@ -460,6 +460,7 @@ export default function UsagesPage() {
               <Label htmlFor="use-op">Penanggung Jawab</Label>
               <Input
                 id="use-op"
+                placeholder="Contoh: Nama Admin"
                 value={operator}
                 onChange={(e) => setOperator(e.target.value)}
               />
@@ -559,10 +560,11 @@ export default function UsagesPage() {
         <form onSubmit={handleSaveEdit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="edit-use-code">Kode Pemakaian</Label>
+              <Label htmlFor="edit-use-code">Kode Pemakaian *</Label>
               <Input
                 id="edit-use-code"
                 required
+                placeholder="Contoh: USE-20261105-01"
                 value={usageCode}
                 onChange={(e) => setUsageCode(e.target.value)}
               />
@@ -571,6 +573,7 @@ export default function UsagesPage() {
               <Label htmlFor="edit-use-op">Penanggung Jawab</Label>
               <Input
                 id="edit-use-op"
+                placeholder="Contoh: Nama Admin"
                 value={operator}
                 onChange={(e) => setOperator(e.target.value)}
               />
