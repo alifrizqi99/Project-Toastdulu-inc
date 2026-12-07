@@ -64,27 +64,27 @@ Status awal seluruh pekerjaan: Not Started.
 
 ## Phase 5 — Authentication
 
-- [ ] Membuat halaman Login.
-- [ ] Membuat validasi form login.
-- [ ] Mengintegrasikan autentikasi dengan database.
-- [ ] Mengimplementasikan password hashing.
-- [ ] Mengimplementasikan session.
-- [ ] Membuat fungsi Logout.
-- [ ] Melindungi halaman internal.
-- [ ] Menguji autentikasi.
+- [x] Membuat halaman Login.
+- [x] Membuat validasi form login.
+- [x] Mengintegrasikan autentikasi dengan database.
+- [x] Mengimplementasikan password hashing.
+- [x] Mengimplementasikan session.
+- [x] Membuat fungsi Logout.
+- [x] Melindungi halaman internal.
+- [x] Menguji autentikasi.
 
 ## Phase 6 — Dashboard Module
 
-- [ ] Menampilkan total jenis bahan.
-- [ ] Menampilkan ringkasan stok.
-- [ ] Menampilkan stok menipis.
-- [ ] Menampilkan total pemasukan.
-- [ ] Menampilkan total pengeluaran.
-- [ ] Menampilkan ringkasan laba/rugi.
-- [ ] Membuat grafik keuangan.
-- [ ] Menampilkan riwayat pembelian.
-- [ ] Menampilkan riwayat pemakaian.
-- [ ] Mengintegrasikan seluruh data dengan database.
+- [x] Menampilkan total jenis bahan.
+- [x] Menampilkan ringkasan stok.
+- [x] Menampilkan stok menipis.
+- [x] Menampilkan total pemasukan.
+- [x] Menampilkan total pengeluaran.
+- [x] Menampilkan ringkasan laba/rugi.
+- [x] Membuat grafik keuangan.
+- [x] Menampilkan riwayat pembelian.
+- [x] Menampilkan riwayat pemakaian.
+- [x] Mengintegrasikan seluruh data dengan database.
 
 ## Phase 7 — Supplier Module
 
@@ -96,7 +96,7 @@ Status awal seluruh pekerjaan: Not Started.
 - [x] Membuat fitur tingkat keandalan supplier.
 - [x] Membuat pencarian supplier.
 - [x] Membuat filter supplier.
-- [ ] Mengintegrasikan CRUD dengan database.
+- [x] Mengintegrasikan CRUD dengan database.
 
 ## Phase 8 — Ingredient Module
 
@@ -110,7 +110,7 @@ Status awal seluruh pekerjaan: Not Started.
 - [x] Menampilkan stok tersedia.
 - [x] Menampilkan nilai stok.
 - [x] Membuat pencarian dan filter.
-- [ ] Mengintegrasikan dengan database.
+- [x] Mengintegrasikan dengan database.
 
 ## Phase 9 — Purchase Module
 
@@ -124,10 +124,10 @@ Status awal seluruh pekerjaan: Not Started.
 - [x] Membuat perhitungan subtotal otomatis.
 - [x] Membuat perhitungan total otomatis.
 - [x] Menyimpan riwayat pembelian.
-- [ ] Mengintegrasikan pembelian dengan stok.
-- [ ] Mengintegrasikan pembelian dengan keuangan.
-- [ ] Mencegah pencatatan pengeluaran ganda.
-- [ ] Menguji transaksi database.
+- [x] Mengintegrasikan pembelian dengan stok.
+- [x] Mengintegrasikan pembelian dengan keuangan.
+- [x] Mencegah pencatatan pengeluaran ganda.
+- [x] Menguji transaksi database.
 
 ## Phase 10 — Usage Module
 
@@ -138,8 +138,8 @@ Status awal seluruh pekerjaan: Not Started.
 - [x] Membuat input tanggal.
 - [x] Membuat input keterangan.
 - [x] Membuat validasi ketersediaan stok.
-- [ ] Mengurangi stok secara otomatis.
-- [ ] Mencegah stok negatif.
+- [x] Mengurangi stok secara otomatis.
+- [x] Mencegah stok negatif.
 - [x] Membuat riwayat pemakaian.
 - [x] Membuat peringatan stok minimum.
 
@@ -149,39 +149,39 @@ Status awal seluruh pekerjaan: Not Started.
 - [x] Membuat pencatatan pemasukan.
 - [x] Membuat pencatatan pengeluaran.
 - [x] Membuat kategori transaksi.
-- [ ] Mengintegrasikan pembelian sebagai pengeluaran otomatis.
+- [x] Mengintegrasikan pembelian sebagai pengeluaran otomatis.
 - [x] Membuat riwayat transaksi.
 - [x] Membuat filter transaksi.
 - [x] Menghitung total pemasukan.
 - [x] Menghitung total pengeluaran.
 - [x] Membuat ringkasan arus kas.
 - [x] Membuat perhitungan laba/rugi.
-- [ ] Memastikan tidak ada transaksi ganda.
+- [x] Memastikan tidak ada transaksi ganda.
 
 ## Phase 12 — Report Module
 
-- [ ] Membuat laporan stok.
-- [ ] Membuat laporan pembelian.
-- [ ] Membuat laporan pemakaian.
-- [ ] Membuat laporan supplier.
-- [ ] Membuat laporan pemasukan.
-- [ ] Membuat laporan pengeluaran.
-- [ ] Membuat laporan laba/rugi.
-- [ ] Membuat filter periode.
-- [ ] Membuat filter kategori.
-- [ ] Membuat filter supplier.
+- [x] Membuat laporan stok.
+- [x] Membuat laporan pembelian.
+- [x] Membuat laporan pemakaian.
+- [x] Membuat laporan supplier.
+- [x] Membuat laporan pemasukan.
+- [x] Membuat laporan pengeluaran.
+- [x] Membuat laporan laba/rugi.
+- [x] Membuat filter periode.
+- [x] Membuat filter kategori.
+- [x] Membuat filter supplier.
 - [x] Implementasi ekspor Excel menggunakan ExcelJS.
 - [x] Implementasi ekspor PDF menggunakan jsPDF.
 - [x] Menguji hasil ekspor.
 
 ## Phase 13 — Settings Module
 
-- [ ] Membuat halaman pengaturan.
-- [ ] Membuat pengaturan profil usaha.
-- [ ] Membuat pengaturan akun admin.
-- [ ] Membuat fitur ubah password.
-- [ ] Membuat konfigurasi sistem.
-- [ ] Mengintegrasikan pengaturan dengan database.
+- [x] Membuat halaman pengaturan.
+- [x] Membuat pengaturan profil usaha.
+- [x] Membuat pengaturan akun admin.
+- [x] Membuat fitur ubah password.
+- [x] Membuat konfigurasi sistem.
+- [x] Mengintegrasikan pengaturan dengan database.
 
 ## Phase 14 — Integration & Testing
 

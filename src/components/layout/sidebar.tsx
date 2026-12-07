@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/layout/sidebar-context";
+import { useAuth } from "@/components/layout/auth-context";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -33,6 +34,10 @@ const navigation = [
 export function Sidebar() {
   const pathname = usePathname();
   const { isCollapsed, toggleSidebar, isMobileOpen, toggleMobile } = useSidebar();
+  const { user, logout } = useAuth();
+
+  const displayName = user?.name || "Admin TOAST,inc";
+  const displayEmail = user?.email || "admin@toastinc.com";
 
   return (
     <>
@@ -136,17 +141,18 @@ export function Sidebar() {
           >
             {!isCollapsed && (
               <div className="truncate pr-2">
-                <p className="text-xs font-semibold text-foreground">Admin TOAST,inc</p>
-                <p className="text-[11px] text-muted-foreground truncate">admin@toastinc.com</p>
+                <p className="text-xs font-semibold text-foreground truncate">{displayName}</p>
+                <p className="text-[11px] text-muted-foreground truncate">{displayEmail}</p>
               </div>
             )}
-            <Link
-              href="/login"
-              title="Logout"
+            <button
+              type="button"
+              onClick={logout}
+              title="Keluar dari sistem"
               className="p-1.5 rounded-md hover:bg-background text-muted-foreground hover:text-destructive transition-colors shrink-0"
             >
               <LogOut className="w-4 h-4" />
-            </Link>
+            </button>
           </div>
         </div>
       </aside>
