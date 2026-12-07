@@ -39,9 +39,15 @@ import {
 interface FormUsageRow {
   ingredientId: number;
   ingredientName: string;
-  quantity: number;
+  quantity: string;
   unitSymbol: string;
 }
+
+const sanitizeDecimalInput = (value: string) => {
+  const cleaned = value.replace(/[^0-9.]/g, "");
+  const parts = cleaned.split(".");
+  return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+};
 
 interface UsagesClientProps {
   initialUsages: UsageView[];
@@ -71,12 +77,12 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
   const buildDefaultItem = (): FormUsageRow => {
     const first = ingredients[0];
     if (!first) {
-      return { ingredientId: 0, ingredientName: "", quantity: 1, unitSymbol: "pcs" };
+      return { ingredientId: 0, ingredientName: "", quantity: "1", unitSymbol: "pcs" };
     }
     return {
       ingredientId: first.id,
       ingredientName: first.name,
-      quantity: 1,
+      quantity: "1",
       unitSymbol: first.unitSymbol,
     };
   };
@@ -105,7 +111,7 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
       u.items.map((it) => ({
         ingredientId: it.ingredientId,
         ingredientName: it.ingredientName,
-        quantity: it.quantity,
+        quantity: String(it.quantity),
         unitSymbol: it.unitSymbol,
       }))
     );
@@ -146,7 +152,7 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
         item.unitSymbol = matched.unitSymbol;
       }
     } else if (field === "quantity") {
-      item.quantity = Math.max(0, parseFloat(value) || 0);
+      item.quantity = sanitizeDecimalInput(value);
     }
 
     updated[index] = item;
@@ -159,7 +165,7 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
       error("Gagal", "Kode pemakaian wajib diisi");
       return;
     }
-    if (formItems.some((i) => !i.ingredientId || i.quantity <= 0)) {
+    if (formItems.some((i) => !i.ingredientId || (parseFloat(i.quantity) || 0) <= 0)) {
       error("Gagal", "Pastikan bahan dipilih dan jumlah pemakaian > 0");
       return;
     }
@@ -172,7 +178,7 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
         notes,
         items: formItems.map((i) => ({
           ingredientId: i.ingredientId,
-          quantity: i.quantity,
+          quantity: parseFloat(i.quantity) || 0,
         })),
       });
 
@@ -202,6 +208,10 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUsage) return;
+    if (formItems.some((i) => !i.ingredientId || (parseFloat(i.quantity) || 0) <= 0)) {
+      error("Gagal", "Pastikan bahan dipilih dan jumlah pemakaian > 0");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -211,7 +221,7 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
         notes,
         items: formItems.map((i) => ({
           ingredientId: i.ingredientId,
-          quantity: i.quantity,
+          quantity: parseFloat(i.quantity) || 0,
         })),
       });
 
@@ -505,7 +515,7 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {formItems.map((row, idx) => {
                 const ingInfo = ingredients.find((i) => i.id === row.ingredientId);
-                const isOver = ingInfo ? row.quantity > ingInfo.currentStock : false;
+                const isOver = ingInfo ? (parseFloat(row.quantity) || 0) > ingInfo.currentStock : false;
                 return (
                   <div
                     key={idx}
@@ -528,9 +538,8 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
                     </div>
                     <div className="col-span-3">
                       <Input
-                        type="number"
-                        step="0.1"
-                        min="0.1"
+                        type="text"
+                        inputMode="decimal"
                         className="h-8 text-xs"
                         placeholder="Qty"
                         value={row.quantity}
@@ -656,10 +665,10 @@ export function UsagesClient({ initialUsages, ingredients }: UsagesClientProps) 
                   </div>
                   <div className="col-span-3">
                     <Input
-                      type="number"
-                      step="0.1"
-                      min="0.1"
+                      type="text"
+                      inputMode="decimal"
                       className="h-8 text-xs"
+                      placeholder="Qty"
                       value={row.quantity}
                       onChange={(e) => handleItemChange(idx, "quantity", e.target.value)}
                     />

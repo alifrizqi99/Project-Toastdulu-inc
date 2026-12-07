@@ -311,7 +311,7 @@ export default async function DashboardPage() {
                   Belum ada riwayat pembelian tercatat.
                 </div>
               ) : (
-                <div className="divide-y flex-1 min-h-0 overflow-y-auto pr-1">
+                <div className="divide-y flex-1 min-h-0 overflow-y-auto no-scrollbar">
                   {recentPurchases.map((p) => {
                     const dateFormatted = new Date(p.purchaseDate).toLocaleDateString(
                       "id-ID",
@@ -374,7 +374,7 @@ export default async function DashboardPage() {
                   Belum ada riwayat pemakaian bahan tercatat.
                 </div>
               ) : (
-                <div className="divide-y flex-1 min-h-0 overflow-y-auto pr-1">
+                <div className="divide-y flex-1 min-h-0 overflow-y-auto no-scrollbar">
                   {recentUsages.map((u) => {
                     const dateFormatted = new Date(u.usageDate).toLocaleDateString(
                       "id-ID",

@@ -42,11 +42,17 @@ import {
 interface FormItemRow {
   ingredientId: number;
   ingredientName: string;
-  quantity: number;
+  quantity: string;
   unitSymbol: string;
-  unitPrice: number;
+  unitPrice: string;
   subtotal: number;
 }
+
+const sanitizeDecimalInput = (value: string) => {
+  const cleaned = value.replace(/[^0-9.]/g, "");
+  const parts = cleaned.split(".");
+  return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+};
 
 interface PurchasesClientProps {
   initialPurchases: PurchaseView[];
@@ -85,18 +91,18 @@ export function PurchasesClient({
       return {
         ingredientId: 0,
         ingredientName: "",
-        quantity: 1,
+        quantity: "1",
         unitSymbol: "pcs",
-        unitPrice: 0,
+        unitPrice: "",
         subtotal: 0,
       };
     }
     return {
       ingredientId: first.id,
       ingredientName: first.name,
-      quantity: 1,
+      quantity: "1",
       unitSymbol: first.unitSymbol,
-      unitPrice: first.pricePerUnit,
+      unitPrice: String(first.pricePerUnit),
       subtotal: first.pricePerUnit,
     };
   };
@@ -127,9 +133,9 @@ export function PurchasesClient({
       p.items.map((it) => ({
         ingredientId: it.ingredientId,
         ingredientName: it.ingredientName,
-        quantity: it.quantity,
+        quantity: String(it.quantity),
         unitSymbol: it.unitSymbol,
-        unitPrice: it.unitPrice,
+        unitPrice: String(it.unitPrice),
         subtotal: it.subtotal,
       }))
     );
@@ -168,15 +174,15 @@ export function PurchasesClient({
         item.ingredientId = matched.id;
         item.ingredientName = matched.name;
         item.unitSymbol = matched.unitSymbol;
-        item.unitPrice = matched.pricePerUnit;
-        item.subtotal = item.quantity * matched.pricePerUnit;
+        item.unitPrice = String(matched.pricePerUnit);
+        item.subtotal = (parseFloat(item.quantity) || 0) * matched.pricePerUnit;
       }
     } else if (field === "quantity") {
-      item.quantity = Math.max(0, parseFloat(value) || 0);
-      item.subtotal = item.quantity * item.unitPrice;
+      item.quantity = sanitizeDecimalInput(value);
+      item.subtotal = (parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0);
     } else if (field === "unitPrice") {
-      item.unitPrice = Math.max(0, parseFloat(value) || 0);
-      item.subtotal = item.quantity * item.unitPrice;
+      item.unitPrice = sanitizeDecimalInput(value);
+      item.subtotal = (parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0);
     }
 
     updated[index] = item;
@@ -195,7 +201,7 @@ export function PurchasesClient({
       error("Gagal", "Supplier wajib dipilih");
       return;
     }
-    if (formItems.some((i) => !i.ingredientId || i.quantity <= 0)) {
+    if (formItems.some((i) => !i.ingredientId || (parseFloat(i.quantity) || 0) <= 0)) {
       error("Gagal", "Pastikan seluruh bahan dipilih dan jumlah lebih dari 0");
       return;
     }
@@ -209,8 +215,8 @@ export function PurchasesClient({
         notes,
         items: formItems.map((i) => ({
           ingredientId: i.ingredientId,
-          quantity: i.quantity,
-          unitPrice: i.unitPrice,
+          quantity: parseFloat(i.quantity) || 0,
+          unitPrice: parseFloat(i.unitPrice) || 0,
         })),
       });
 
@@ -233,7 +239,7 @@ export function PurchasesClient({
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPurchase) return;
-    if (formItems.some((i) => !i.ingredientId || i.quantity <= 0)) {
+    if (formItems.some((i) => !i.ingredientId || (parseFloat(i.quantity) || 0) <= 0)) {
       error("Gagal", "Pastikan seluruh bahan dipilih dan jumlah lebih dari 0");
       return;
     }
@@ -247,8 +253,8 @@ export function PurchasesClient({
         notes,
         items: formItems.map((i) => ({
           ingredientId: i.ingredientId,
-          quantity: i.quantity,
-          unitPrice: i.unitPrice,
+          quantity: parseFloat(i.quantity) || 0,
+          unitPrice: parseFloat(i.unitPrice) || 0,
         })),
       });
 
@@ -610,9 +616,8 @@ export function PurchasesClient({
                   </div>
                   <div className="col-span-2">
                     <Input
-                      type="number"
-                      step="0.1"
-                      min="0.1"
+                      type="text"
+                      inputMode="decimal"
                       className="h-8 text-xs"
                       placeholder="Qty"
                       value={row.quantity}
@@ -621,8 +626,8 @@ export function PurchasesClient({
                   </div>
                   <div className="col-span-3">
                     <Input
-                      type="number"
-                      min="0"
+                      type="text"
+                      inputMode="numeric"
                       className="h-8 text-xs"
                       placeholder="Harga Satuan"
                       value={row.unitPrice}
@@ -764,19 +769,20 @@ export function PurchasesClient({
                   </div>
                   <div className="col-span-2">
                     <Input
-                      type="number"
-                      step="0.1"
-                      min="0.1"
+                      type="text"
+                      inputMode="decimal"
                       className="h-8 text-xs"
+                      placeholder="Qty"
                       value={row.quantity}
                       onChange={(e) => handleItemChange(idx, "quantity", e.target.value)}
                     />
                   </div>
                   <div className="col-span-3">
                     <Input
-                      type="number"
-                      min="0"
+                      type="text"
+                      inputMode="numeric"
                       className="h-8 text-xs"
+                      placeholder="Harga Satuan"
                       value={row.unitPrice}
                       onChange={(e) => handleItemChange(idx, "unitPrice", e.target.value)}
                     />

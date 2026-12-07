@@ -77,10 +77,16 @@ export function IngredientsClient({
     name: "",
     categoryId: initialCategories[0]?.id || 0,
     unitId: initialUnits[0]?.id || 0,
-    currentStock: 0,
-    minStock: 5,
-    pricePerUnit: 0,
+    currentStock: "",
+    minStock: "5",
+    pricePerUnit: "",
   });
+
+  const sanitizeDecimalInput = (value: string) => {
+    const cleaned = value.replace(/[^0-9.]/g, "");
+    const parts = cleaned.split(".");
+    return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+  };
 
   // Category & Unit new inputs
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -92,9 +98,9 @@ export function IngredientsClient({
       name: "",
       categoryId: categories[0]?.id || 0,
       unitId: units[0]?.id || 0,
-      currentStock: 0,
-      minStock: 5,
-      pricePerUnit: 0,
+      currentStock: "",
+      minStock: "5",
+      pricePerUnit: "",
     });
     setIsAddOpen(true);
   };
@@ -110,9 +116,9 @@ export function IngredientsClient({
       name: item.name,
       categoryId: item.categoryId,
       unitId: item.unitId,
-      currentStock: item.currentStock,
-      minStock: item.minStock,
-      pricePerUnit: item.pricePerUnit,
+      currentStock: String(item.currentStock),
+      minStock: String(item.minStock),
+      pricePerUnit: String(item.pricePerUnit),
     });
     setIsEditOpen(true);
   };
@@ -632,12 +638,12 @@ export function IngredientsClient({
               <Label htmlFor="add-ing-stock">Stok Awal</Label>
               <Input
                 id="add-ing-stock"
-                type="number"
-                step="0.1"
-                min="0"
+                type="text"
+                inputMode="decimal"
+                placeholder="0"
                 value={formData.currentStock}
                 onChange={(e) =>
-                  setFormData({ ...formData, currentStock: parseFloat(e.target.value) || 0 })
+                  setFormData({ ...formData, currentStock: sanitizeDecimalInput(e.target.value) })
                 }
               />
             </div>
@@ -645,12 +651,12 @@ export function IngredientsClient({
               <Label htmlFor="add-ing-min">Batas Minimum</Label>
               <Input
                 id="add-ing-min"
-                type="number"
-                step="0.1"
-                min="0"
+                type="text"
+                inputMode="decimal"
+                placeholder="0"
                 value={formData.minStock}
                 onChange={(e) =>
-                  setFormData({ ...formData, minStock: parseFloat(e.target.value) || 0 })
+                  setFormData({ ...formData, minStock: sanitizeDecimalInput(e.target.value) })
                 }
               />
             </div>
@@ -658,11 +664,12 @@ export function IngredientsClient({
               <Label htmlFor="add-ing-price">Harga per Satuan (Rp)</Label>
               <Input
                 id="add-ing-price"
-                type="number"
-                min="0"
+                type="text"
+                inputMode="numeric"
+                placeholder="0"
                 value={formData.pricePerUnit}
                 onChange={(e) =>
-                  setFormData({ ...formData, pricePerUnit: parseFloat(e.target.value) || 0 })
+                  setFormData({ ...formData, pricePerUnit: sanitizeDecimalInput(e.target.value) })
                 }
               />
             </div>
@@ -750,12 +757,12 @@ export function IngredientsClient({
               <Label htmlFor="edit-ing-stock">Stok Saat Ini</Label>
               <Input
                 id="edit-ing-stock"
-                type="number"
-                step="0.1"
-                min="0"
+                type="text"
+                inputMode="decimal"
+                placeholder="0"
                 value={formData.currentStock}
                 onChange={(e) =>
-                  setFormData({ ...formData, currentStock: parseFloat(e.target.value) || 0 })
+                  setFormData({ ...formData, currentStock: sanitizeDecimalInput(e.target.value) })
                 }
               />
             </div>
@@ -763,12 +770,12 @@ export function IngredientsClient({
               <Label htmlFor="edit-ing-min">Batas Minimum</Label>
               <Input
                 id="edit-ing-min"
-                type="number"
-                step="0.1"
-                min="0"
+                type="text"
+                inputMode="decimal"
+                placeholder="0"
                 value={formData.minStock}
                 onChange={(e) =>
-                  setFormData({ ...formData, minStock: parseFloat(e.target.value) || 0 })
+                  setFormData({ ...formData, minStock: sanitizeDecimalInput(e.target.value) })
                 }
               />
             </div>
@@ -776,11 +783,12 @@ export function IngredientsClient({
               <Label htmlFor="edit-ing-price">Harga per Satuan (Rp)</Label>
               <Input
                 id="edit-ing-price"
-                type="number"
-                min="0"
+                type="text"
+                inputMode="numeric"
+                placeholder="0"
                 value={formData.pricePerUnit}
                 onChange={(e) =>
-                  setFormData({ ...formData, pricePerUnit: parseFloat(e.target.value) || 0 })
+                  setFormData({ ...formData, pricePerUnit: sanitizeDecimalInput(e.target.value) })
                 }
               />
             </div>
