@@ -4,7 +4,15 @@ import { FinanceClient } from "@/components/finance/finance-client";
 export const dynamic = "force-dynamic";
 
 export default async function FinancePage() {
-  const initialTransactions = await getFinancePageDataAction();
+  const { transactions, periodLabel, periodKey, lastResetLabel } =
+    await getFinancePageDataAction();
 
-  return <FinanceClient initialTransactions={initialTransactions} />;
+  return (
+    <FinanceClient
+      initialTransactions={transactions}
+      periodLabel={periodLabel}
+      periodKey={periodKey}
+      initialLastResetLabel={lastResetLabel}
+    />
+  );
 }

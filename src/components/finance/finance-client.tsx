@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/layout/auth-context";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,23 +35,65 @@ import {
   Trash2,
   Receipt,
   Loader2,
-  Link2,
+  CalendarClock,
+  BarChart3,
+  RotateCcw,
 } from "lucide-react";
 import {
   TransactionView,
   createTransactionAction,
   updateTransactionAction,
   deleteTransactionAction,
+  resetFinanceAction,
 } from "@/actions/finance";
 
 interface FinanceClientProps {
   initialTransactions: TransactionView[];
+  periodLabel: string;
+  periodKey: string;
+  initialLastResetLabel: string | null;
 }
 
-export function FinanceClient({ initialTransactions }: FinanceClientProps) {
+export function FinanceClient({
+  initialTransactions,
+  periodLabel,
+  periodKey,
+  initialLastResetLabel,
+}: FinanceClientProps) {
+  const router = useRouter();
+  const { user } = useAuth();
   const { success, error } = useToast();
+  const isAdmin = user?.role === "ADMIN";
 
   const [transactions, setTransactions] = useState<TransactionView[]>(initialTransactions);
+  const [lastResetLabel, setLastResetLabel] = useState<string | null>(initialLastResetLabel);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+
+  useEffect(() => {
+    setTransactions(initialTransactions);
+  }, [initialTransactions]);
+
+  useEffect(() => {
+    setLastResetLabel(initialLastResetLabel);
+  }, [initialLastResetLabel]);
+
+  // Auto-refresh when the calendar month rolls over while the page is open
+  useEffect(() => {
+    const checkMonthRollover = () => {
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      if (currentMonthKey !== periodKey) {
+        router.refresh();
+      }
+    };
+
+    const interval = setInterval(checkMonthRollover, 60_000);
+    window.addEventListener("focus", checkMonthRollover);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", checkMonthRollover);
+    };
+  }, [periodKey, router]);
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("ALL");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -168,11 +213,16 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
         return;
       }
 
-      setTransactions([res.data, ...transactions]);
+      const isCurrentMonth = res.data.transactionDate.startsWith(periodKey);
+      if (isCurrentMonth) {
+        setTransactions((prev) => [res.data!, ...prev]);
+      }
       setIsAddModalOpen(false);
       success(
         modalType === "INCOME" ? "Pemasukan Dicatat" : "Pengeluaran Dicatat",
-        `Transaksi ${res.data.transactionNumber} senilai ${formatRupiah(amountVal)} tersimpan di database.`
+        isCurrentMonth
+          ? `Transaksi ${res.data.transactionNumber} senilai ${formatRupiah(amountVal)} tersimpan di database.`
+          : `Transaksi ${res.data.transactionNumber} tersimpan untuk periode lain dan tercatat di Diagram Keuangan.`
       );
     } finally {
       setIsSubmitting(false);
@@ -206,11 +256,19 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
       }
 
       const updatedItem = res.data;
+      const isCurrentMonth = updatedItem.transactionDate.startsWith(periodKey);
       setTransactions((prev) =>
-        prev.map((t) => (t.id === selectedTransaction.id ? updatedItem : t))
+        isCurrentMonth
+          ? prev.map((t) => (t.id === selectedTransaction.id ? updatedItem : t))
+          : prev.filter((t) => t.id !== selectedTransaction.id)
       );
       setIsEditModalOpen(false);
-      success("Transaksi Diperbarui", `Data ${updatedItem.transactionNumber} berhasil diperbarui.`);
+      success(
+        "Transaksi Diperbarui",
+        isCurrentMonth
+          ? `Data ${updatedItem.transactionNumber} berhasil diperbarui.`
+          : `Data ${updatedItem.transactionNumber} dipindahkan ke periode tanggal barunya (lihat di Diagram Keuangan).`
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -232,6 +290,28 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
       success(
         "Transaksi Dihapus",
         `Transaksi ${selectedTransaction.transactionNumber} telah dihapus.`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmReset = async () => {
+    setIsSubmitting(true);
+    try {
+      const res = await resetFinanceAction();
+      if (!res.success) {
+        error("Gagal Mereset", res.error || "Tidak dapat mereset data keuangan");
+        setIsResetModalOpen(false);
+        return;
+      }
+
+      setTransactions([]);
+      setLastResetLabel(res.lastResetLabel || null);
+      setIsResetModalOpen(false);
+      success(
+        "Keuangan Direset",
+        "Ringkasan keuangan bulan ini berhasil direset ke Rp 0. Riwayat tetap tersimpan di Diagram Keuangan."
       );
     } finally {
       setIsSubmitting(false);
@@ -269,6 +349,34 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
         subtitle="Pantau pemasukan, pengeluaran operasional, integrasi pembelian bahan, dan perhitungan laba/rugi"
       />
       <div className="p-6 space-y-6 w-full">
+        {/* Monthly Reset Info Banner */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-amber-500/15 text-amber-600 shrink-0">
+              <CalendarClock className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                Periode Aktif: {periodLabel}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Ringkasan keuangan pada halaman ini otomatis tereset ke Rp 0 setiap pergantian bulan. Riwayat keseluruhan tetap tersimpan di Diagram Keuangan.
+              </p>
+              {lastResetLabel && (
+                <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400 mt-1">
+                  Terakhir direset manual oleh Admin: {lastResetLabel}
+                </p>
+              )}
+            </div>
+          </div>
+          <Link href="/finance-chart" className="shrink-0">
+            <Button variant="outline" size="sm" className="gap-2 w-full sm:w-auto">
+              <BarChart3 className="w-4 h-4 text-amber-600" />
+              Lihat Diagram Keseluruhan
+            </Button>
+          </Link>
+        </div>
+
         {/* Finance KPI cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card className="border shadow-sm">
@@ -355,7 +463,7 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
               <option value="EXPENSE">Pengeluaran (Expense)</option>
             </select>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               onClick={() => handleOpenAddModal("INCOME")}
               className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
@@ -371,6 +479,17 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
               <Plus className="w-4 h-4" />
               Catat Pengeluaran
             </Button>
+            {isAdmin && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsResetModalOpen(true)}
+                className="gap-2 border-rose-500/30 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30 shadow-sm"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset Keuangan
+              </Button>
+            )}
           </div>
         </div>
 
@@ -406,15 +525,7 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
                         </TableCell>
                         <TableCell className="text-sm">{trx.transactionDateFormatted}</TableCell>
                         <TableCell className="font-medium text-foreground">
-                          <div className="flex items-center gap-2">
-                            <span>{trx.description || "-"}</span>
-                            {trx.purchaseId && (
-                              <Badge variant="outline" className="text-[10px] gap-1 text-amber-600 border-amber-300">
-                                <Link2 className="w-2.5 h-2.5" />
-                                Otomatis PO
-                              </Badge>
-                            )}
-                          </div>
+                          {trx.description || "-"}
                         </TableCell>
                         <TableCell>
                           <Badge variant="secondary" className="text-[10px]">
@@ -789,6 +900,45 @@ export function FinanceClient({ initialTransactions }: FinanceClientProps) {
           >
             {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
             Hapus Transaksi
+          </Button>
+        </div>
+      </Modal>
+      {/* Modal Konfirmasi Reset Keuangan Manual */}
+      <Modal
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+        title="Konfirmasi Reset Keuangan"
+        description="Reset ringkasan pemasukan, pengeluaran, dan daftar transaksi periode aktif ke Rp 0 sebelum pergantian bulan."
+        maxWidth="sm"
+      >
+        <div className="py-2 space-y-2">
+          <p className="text-sm text-foreground">
+            Apakah Anda yakin ingin mereset keuangan periode <strong>{periodLabel}</strong> sekarang?
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Catatan: Tindakan ini tidak menghapus data di database. Seluruh riwayat pemasukan dan pengeluaran tetap tercatat di halaman <strong>Diagram Keuangan</strong> dan <strong>Laporan</strong>.
+          </p>
+        </div>
+        <div className="flex justify-end gap-2 pt-4 border-t">
+          <Button
+            variant="outline"
+            onClick={() => setIsResetModalOpen(false)}
+            disabled={isSubmitting}
+          >
+            Batal
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={handleConfirmReset}
+            disabled={isSubmitting}
+            className="gap-2"
+          >
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RotateCcw className="w-4 h-4" />
+            )}
+            Ya, Reset ke Rp 0
           </Button>
         </div>
       </Modal>

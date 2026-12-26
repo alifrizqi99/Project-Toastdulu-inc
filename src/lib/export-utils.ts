@@ -15,7 +15,8 @@ export type ReportType =
   | "suppliers"
   | "income"
   | "expense"
-  | "profit-loss";
+  | "profit-loss"
+  | "overall";
 
 export async function exportToExcel(reportKey: ReportType, data: ReportDataset) {
   if (!data) return;
@@ -113,7 +114,10 @@ export function exportToPDF(reportKey: ReportType, data: ReportDataset) {
   if (!data) return;
 
   const doc = new jsPDF({
-    orientation: reportKey === "inventory" || reportKey === "purchases" ? "landscape" : "portrait",
+    orientation:
+      reportKey === "inventory" || reportKey === "purchases" || reportKey === "overall"
+        ? "landscape"
+        : "portrait",
     unit: "mm",
     format: "a4",
   });

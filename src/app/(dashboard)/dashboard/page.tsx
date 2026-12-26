@@ -53,14 +53,14 @@ export default async function DashboardPage() {
     {
       title: "Total Pemasukan",
       value: formatRupiah(summary.totalIncome),
-      description: "Dari transaksi penjualan sandwich & paket",
+      description: `Periode ${summary.financePeriodLabel}`,
       icon: TrendingUp,
       color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50",
     },
     {
       title: "Total Pengeluaran",
       value: formatRupiah(summary.totalExpense),
-      description: `Termasuk ${summary.totalPurchases} transaksi pembelian`,
+      description: `Periode ${summary.financePeriodLabel}`,
       icon: TrendingDown,
       color: "text-rose-600 bg-rose-50 dark:bg-rose-950/50",
     },
@@ -115,7 +115,7 @@ export default async function DashboardPage() {
               <div className="flex items-center gap-2">
                 <DollarSign className="w-4 h-4 text-amber-600" />
                 <h3 className="text-sm font-semibold text-foreground">
-                  Estimasi Laba Bersih Operasional
+                  Estimasi Laba Bersih Operasional ({summary.financePeriodLabel})
                 </h3>
               </div>
               <p className="text-[11px] text-muted-foreground">

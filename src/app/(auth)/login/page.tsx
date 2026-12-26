@@ -4,7 +4,8 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Sandwich, Lock, Mail, ArrowRight, Eye, EyeOff } from "lucide-react";
+import Image from "next/image";
+import { Lock, Mail, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -147,8 +148,15 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-background to-orange-50 dark:from-background dark:to-background p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-600 shadow-sm border border-amber-500/20 mb-2">
-            <Sandwich className="w-8 h-8 text-amber-600" />
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl overflow-hidden shadow-sm border border-amber-500/20 mb-2 bg-[#fbf8f1]">
+            <Image
+              src="/logo/toastdulu-logo.jpg"
+              alt="Logo toastdulu, inc."
+              width={80}
+              height={80}
+              className="w-full h-full object-cover"
+              priority
+            />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             TOAST<span className="text-amber-600">,inc</span>

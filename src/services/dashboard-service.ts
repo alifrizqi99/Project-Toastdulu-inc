@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getActiveFinancePeriodFilter } from "@/lib/finance-period";
 
 export interface DashboardSummary {
   totalIngredients: number;
@@ -8,6 +9,7 @@ export interface DashboardSummary {
   totalIncome: number;
   totalExpense: number;
   netProfit: number;
+  financePeriodLabel: string;
   totalPurchases: number;
   totalUsages: number;
 }
@@ -103,8 +105,12 @@ export async function getDashboardData(): Promise<DashboardData> {
     }
   }
 
-  // 2. Fetch Transactions (Total Income & Expense)
+  // 2. Fetch Transactions for active finance period (synced with /finance monthly & manual reset)
+  const { where: financeWhere, periodLabel: financePeriodLabel } =
+    await getActiveFinancePeriodFilter();
+
   const transactions = await prisma.transaction.findMany({
+    where: financeWhere,
     orderBy: {
       transactionDate: "desc",
     },
@@ -238,6 +244,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       totalIncome,
       totalExpense,
       netProfit,
+      financePeriodLabel,
       totalPurchases,
       totalUsages,
     },

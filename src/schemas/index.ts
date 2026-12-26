@@ -30,7 +30,7 @@ export const unitSchema = z.object({
 // Ingredient Schema
 export const ingredientSchema = z.object({
   name: z.string().min(2, "Nama bahan minimal 2 karakter"),
-  categoryId: z.number().int().positive("Kategori wajib dipilih"),
+  categoryName: z.string().trim().min(2, "Kategori bahan minimal 2 karakter"),
   unitId: z.number().int().positive("Satuan wajib dipilih"),
   currentStock: z.number().min(0, "Stok tidak boleh negatif").default(0),
   minStock: z.number().min(0, "Batas minimum stok tidak boleh negatif").default(0),

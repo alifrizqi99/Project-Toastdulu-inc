@@ -72,6 +72,21 @@ export async function getIngredientsPageDataAction(): Promise<{
   };
 }
 
+async function resolveCategoryId(categoryName: string): Promise<number> {
+  const trimmed = categoryName.trim();
+  const categories = await prisma.category.findMany();
+  const existing = categories.find(
+    (c) => c.name.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (existing) {
+    return existing.id;
+  }
+  const created = await prisma.category.create({
+    data: { name: trimmed },
+  });
+  return created.id;
+}
+
 export async function createIngredientAction(data: IngredientFormInput): Promise<{
   success: boolean;
   data?: IngredientView;
@@ -86,10 +101,11 @@ export async function createIngredientAction(data: IngredientFormInput): Promise
   }
 
   try {
+    const categoryId = await resolveCategoryId(parsed.data.categoryName);
     const created = await prisma.ingredient.create({
       data: {
         name: parsed.data.name.trim(),
-        categoryId: parsed.data.categoryId,
+        categoryId,
         unitId: parsed.data.unitId,
         currentStock: parsed.data.currentStock,
         minStock: parsed.data.minStock,
@@ -141,11 +157,12 @@ export async function updateIngredientAction(
   }
 
   try {
+    const categoryId = await resolveCategoryId(parsed.data.categoryName);
     const updated = await prisma.ingredient.update({
       where: { id },
       data: {
         name: parsed.data.name.trim(),
-        categoryId: parsed.data.categoryId,
+        categoryId,
         unitId: parsed.data.unitId,
         currentStock: parsed.data.currentStock,
         minStock: parsed.data.minStock,

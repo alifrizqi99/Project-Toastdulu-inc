@@ -19,6 +19,7 @@ import {
   TrendingDown,
   Scale,
   Users,
+  Layers,
   Loader2,
   Filter,
 } from "lucide-react";
@@ -82,9 +83,15 @@ export function ReportsClient({ categories, suppliers }: ReportsClientProps) {
     },
     {
       title: "Laporan Laba / Rugi Sederhana",
-      desc: "Perbandingan pemasukan vs pengeluaran untuk mengevaluasi profitabilitas usaha.",
+      desc: "Perbandingan pemasukan vs pengeluaran periode aktif (atau sesuai filter tanggal) untuk mengevaluasi profitabilitas.",
       icon: Scale,
       type: "profit-loss",
+    },
+    {
+      title: "Laporan Keseluruhan",
+      desc: "Rekap lengkap seluruh modul (stok, supplier, pembelian, pemakaian, serta pemasukan & pengeluaran akumulatif tanpa reset).",
+      icon: Layers,
+      type: "overall",
     },
   ];
 

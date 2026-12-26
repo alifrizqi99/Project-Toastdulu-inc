@@ -4,6 +4,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { transactionSchema } from "@/schemas";
+import {
+  FINANCE_RESET_SETTING_KEY,
+  formatResetTimestamp,
+  getActiveFinancePeriodFilter,
+} from "@/lib/finance-period";
 
 export interface TransactionInput {
   transactionNumber: string;
@@ -26,12 +31,31 @@ export interface TransactionView {
   purchaseId: number | null;
 }
 
-export async function getFinancePageDataAction(): Promise<TransactionView[]> {
-  const rows = await prisma.transaction.findMany({
-    orderBy: { transactionDate: "desc" },
-  });
+export interface FinancePageData {
+  transactions: TransactionView[];
+  periodLabel: string;
+  periodKey: string; // YYYY-MM
+  lastResetLabel: string | null;
+}
 
-  return rows.map((t) => ({
+export interface FinanceChartTransaction {
+  type: "INCOME" | "EXPENSE";
+  category: string;
+  amount: number;
+  transactionDate: string; // YYYY-MM-DD
+}
+
+function mapTransactionToView(t: {
+  id: number;
+  transactionNumber: string;
+  type: "INCOME" | "EXPENSE";
+  category: string;
+  amount: number;
+  transactionDate: Date;
+  description: string | null;
+  purchaseId: number | null;
+}): TransactionView {
+  return {
     id: t.id,
     transactionNumber: t.transactionNumber,
     type: t.type,
@@ -45,6 +69,90 @@ export async function getFinancePageDataAction(): Promise<TransactionView[]> {
     }),
     description: t.description || "",
     purchaseId: t.purchaseId,
+  };
+}
+
+/**
+ * Mengambil data transaksi keuangan untuk bulan berjalan (otomatis tereset setiap awal bulan,
+ * atau sejak reset manual terakhir jika dilakukan di bulan berjalan).
+ */
+export async function getFinancePageDataAction(): Promise<FinancePageData> {
+  const { where, periodLabel, periodKey, lastResetLabel } =
+    await getActiveFinancePeriodFilter();
+
+  const rows = await prisma.transaction.findMany({
+    where,
+    orderBy: { transactionDate: "desc" },
+  });
+
+  return {
+    transactions: rows.map(mapTransactionToView),
+    periodLabel,
+    periodKey,
+    lastResetLabel,
+  };
+}
+
+/**
+ * Mereset tampilan & kalkulasi halaman Keuangan bulan berjalan ke Rp 0 secara manual (khusus Admin)
+ * tanpa menghapus riwayat transaksi pada Diagram Keuangan.
+ */
+export async function resetFinanceAction(): Promise<{
+  success: boolean;
+  lastResetLabel?: string;
+  error?: string;
+}> {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    return {
+      success: false,
+      error: "Hanya Admin yang memiliki izin untuk mereset data keuangan.",
+    };
+  }
+
+  try {
+    const now = new Date();
+    await prisma.setting.upsert({
+      where: { key: FINANCE_RESET_SETTING_KEY },
+      update: { value: now.toISOString() },
+      create: { key: FINANCE_RESET_SETTING_KEY, value: now.toISOString() },
+    });
+
+    revalidatePath("/finance");
+    revalidatePath("/dashboard");
+
+    return {
+      success: true,
+      lastResetLabel: formatResetTimestamp(now),
+    };
+  } catch (err) {
+    console.error("resetFinanceAction error:", err);
+    return {
+      success: false,
+      error: "Gagal mereset data keuangan.",
+    };
+  }
+}
+
+/**
+ * Mengambil seluruh riwayat transaksi tanpa reset bulanan untuk halaman Diagram Keuangan.
+ */
+export async function getFinanceChartDataAction(): Promise<FinanceChartTransaction[]> {
+  const rows = await prisma.transaction.findMany({
+    orderBy: { transactionDate: "asc" },
+    select: {
+      type: true,
+      category: true,
+      amount: true,
+      transactionDate: true,
+    },
+  });
+
+  return rows.map((t) => ({
+    type: t.type,
+    category: t.category,
+    amount: t.amount,
+    transactionDate: new Date(t.transactionDate).toISOString().slice(0, 10),
   }));
 }
 
@@ -95,6 +203,8 @@ export async function createTransactionAction(input: TransactionInput): Promise<
     });
 
     revalidatePath("/finance");
+    revalidatePath("/dashboard");
+    revalidatePath("/finance-chart");
     revalidatePath("/dashboard");
 
     return {
@@ -171,6 +281,8 @@ export async function updateTransactionAction(
 
     revalidatePath("/finance");
     revalidatePath("/dashboard");
+    revalidatePath("/finance-chart");
+    revalidatePath("/dashboard");
 
     return {
       success: true,
@@ -215,6 +327,8 @@ export async function deleteTransactionAction(id: number): Promise<{
     await prisma.transaction.delete({ where: { id } });
 
     revalidatePath("/finance");
+    revalidatePath("/dashboard");
+    revalidatePath("/finance-chart");
     revalidatePath("/dashboard");
 
     return { success: true };

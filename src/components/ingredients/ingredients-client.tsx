@@ -48,6 +48,46 @@ interface IngredientsClientProps {
   initialUnits: UnitView[];
 }
 
+interface CategoryAutocompleteProps {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  categories: CategoryView[];
+}
+
+function CategoryAutocomplete({
+  id,
+  value,
+  onChange,
+  categories,
+}: CategoryAutocompleteProps) {
+  const listId = `${id}-list`;
+  const query = value.trim().toLowerCase();
+  const matchingCategories = query
+    ? categories.filter((cat) => cat.name.toLowerCase().includes(query))
+    : [];
+
+  return (
+    <>
+      <Input
+        id={id}
+        list={query ? listId : undefined}
+        required
+        placeholder="Contoh: Roti, Saus, Protein"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {query && matchingCategories.length > 0 && (
+        <datalist id={listId}>
+          {matchingCategories.map((cat) => (
+            <option key={cat.id} value={cat.name} />
+          ))}
+        </datalist>
+      )}
+    </>
+  );
+}
+
 export function IngredientsClient({
   initialIngredients,
   initialCategories,
@@ -75,7 +115,7 @@ export function IngredientsClient({
   // Form state
   const [formData, setFormData] = useState({
     name: "",
-    categoryId: initialCategories[0]?.id || 0,
+    categoryName: "",
     unitId: initialUnits[0]?.id || 0,
     currentStock: "",
     minStock: "5",
@@ -96,7 +136,7 @@ export function IngredientsClient({
   const handleOpenAdd = () => {
     setFormData({
       name: "",
-      categoryId: categories[0]?.id || 0,
+      categoryName: "",
       unitId: units[0]?.id || 0,
       currentStock: "",
       minStock: "5",
@@ -114,7 +154,7 @@ export function IngredientsClient({
     setSelectedIngredient(item);
     setFormData({
       name: item.name,
-      categoryId: item.categoryId,
+      categoryName: item.categoryName,
       unitId: item.unitId,
       currentStock: String(item.currentStock),
       minStock: String(item.minStock),
@@ -128,14 +168,23 @@ export function IngredientsClient({
     setIsDeleteOpen(true);
   };
 
+  const syncCategoryState = (item: IngredientView) => {
+    setCategories((prev) => {
+      if (prev.some((c) => c.id === item.categoryId)) return prev;
+      return [...prev, { id: item.categoryId, name: item.categoryName, description: "" }].sort(
+        (a, b) => a.name.localeCompare(b.name)
+      );
+    });
+  };
+
   const handleSaveAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
       error("Gagal", "Nama bahan baku wajib diisi");
       return;
     }
-    if (!formData.categoryId || !formData.unitId) {
-      error("Gagal", "Kategori dan satuan wajib dipilih");
+    if (formData.categoryName.trim().length < 2 || !formData.unitId) {
+      error("Gagal", "Kategori bahan (minimal 2 karakter) dan satuan wajib diisi");
       return;
     }
 
@@ -143,7 +192,7 @@ export function IngredientsClient({
     try {
       const res = await createIngredientAction({
         name: formData.name,
-        categoryId: Number(formData.categoryId),
+        categoryName: formData.categoryName.trim(),
         unitId: Number(formData.unitId),
         currentStock: Number(formData.currentStock) || 0,
         minStock: Number(formData.minStock) || 0,
@@ -155,6 +204,7 @@ export function IngredientsClient({
         return;
       }
 
+      syncCategoryState(res.data);
       setIngredients([...ingredients, res.data].sort((a, b) => a.name.localeCompare(b.name)));
       setIsAddOpen(false);
       success("Bahan Ditambahkan", `${res.data.name} berhasil disimpan ke database.`);
@@ -170,12 +220,16 @@ export function IngredientsClient({
       error("Gagal", "Nama bahan baku wajib diisi");
       return;
     }
+    if (formData.categoryName.trim().length < 2 || !formData.unitId) {
+      error("Gagal", "Kategori bahan (minimal 2 karakter) dan satuan wajib diisi");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       const res = await updateIngredientAction(selectedIngredient.id, {
         name: formData.name,
-        categoryId: Number(formData.categoryId),
+        categoryName: formData.categoryName.trim(),
         unitId: Number(formData.unitId),
         currentStock: Number(formData.currentStock) || 0,
         minStock: Number(formData.minStock) || 0,
@@ -188,6 +242,7 @@ export function IngredientsClient({
       }
 
       const updatedItem = res.data;
+      syncCategoryState(updatedItem);
       setIngredients((prev) =>
         prev.map((i) => (i.id === selectedIngredient.id ? updatedItem : i))
       );
@@ -598,21 +653,15 @@ export function IngredientsClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="add-ing-category">Kategori Bahan</Label>
-              <select
+              <Label htmlFor="add-ing-category">Kategori Bahan *</Label>
+              <CategoryAutocomplete
                 id="add-ing-category"
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                value={formData.categoryId}
-                onChange={(e) =>
-                  setFormData({ ...formData, categoryId: Number(e.target.value) })
+                value={formData.categoryName}
+                onChange={(categoryName) =>
+                  setFormData({ ...formData, categoryName })
                 }
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                categories={categories}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="add-ing-unit">Satuan Ukuran</Label>
@@ -717,21 +766,15 @@ export function IngredientsClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="edit-ing-category">Kategori Bahan</Label>
-              <select
+              <Label htmlFor="edit-ing-category">Kategori Bahan *</Label>
+              <CategoryAutocomplete
                 id="edit-ing-category"
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                value={formData.categoryId}
-                onChange={(e) =>
-                  setFormData({ ...formData, categoryId: Number(e.target.value) })
+                value={formData.categoryName}
+                onChange={(categoryName) =>
+                  setFormData({ ...formData, categoryName })
                 }
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                categories={categories}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="edit-ing-unit">Satuan Ukuran</Label>

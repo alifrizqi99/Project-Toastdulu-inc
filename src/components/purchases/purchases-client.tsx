@@ -54,6 +54,48 @@ const sanitizeDecimalInput = (value: string) => {
   return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
 };
 
+interface IngredientDatalistInputProps {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  ingredients: PurchaseFormOptionIngredient[];
+}
+
+function IngredientDatalistInput({
+  id,
+  value,
+  onChange,
+  ingredients,
+}: IngredientDatalistInputProps) {
+  const listId = `${id}-list`;
+  const query = value.trim().toLowerCase();
+  const matchingIngredients = query
+    ? ingredients.filter((ing) => ing.name.toLowerCase().includes(query))
+    : [];
+
+  return (
+    <>
+      <Input
+        id={id}
+        list={query ? listId : undefined}
+        className="h-8 text-xs"
+        placeholder="Ketik nama bahan..."
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {query && matchingIngredients.length > 0 && (
+        <datalist id={listId}>
+          {matchingIngredients.map((ing) => (
+            <option key={ing.id} value={ing.name}>
+              {ing.unitSymbol}
+            </option>
+          ))}
+        </datalist>
+      )}
+    </>
+  );
+}
+
 interface PurchasesClientProps {
   initialPurchases: PurchaseView[];
   suppliers: PurchaseFormOptionSupplier[];
@@ -85,27 +127,14 @@ export function PurchasesClient({
   const [notes, setNotes] = useState("");
   const [formItems, setFormItems] = useState<FormItemRow[]>([]);
 
-  const buildDefaultItem = (): FormItemRow => {
-    const first = ingredients[0];
-    if (!first) {
-      return {
-        ingredientId: 0,
-        ingredientName: "",
-        quantity: "1",
-        unitSymbol: "pcs",
-        unitPrice: "",
-        subtotal: 0,
-      };
-    }
-    return {
-      ingredientId: first.id,
-      ingredientName: first.name,
-      quantity: "1",
-      unitSymbol: first.unitSymbol,
-      unitPrice: String(first.pricePerUnit),
-      subtotal: first.pricePerUnit,
-    };
-  };
+  const buildDefaultItem = (): FormItemRow => ({
+    ingredientId: 0,
+    ingredientName: "",
+    quantity: "1",
+    unitSymbol: "",
+    unitPrice: "",
+    subtotal: 0,
+  });
 
   const handleOpenAdd = () => {
     const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -161,21 +190,26 @@ export function PurchasesClient({
 
   const handleItemChange = (
     index: number,
-    field: "ingredientId" | "quantity" | "unitPrice",
+    field: "ingredientName" | "quantity" | "unitPrice",
     value: string
   ) => {
     const updated = [...formItems];
     const item = { ...updated[index] };
 
-    if (field === "ingredientId") {
-      const selectedId = Number(value);
-      const matched = ingredients.find((ing) => ing.id === selectedId);
+    if (field === "ingredientName") {
+      item.ingredientName = value;
+      const matched = ingredients.find(
+        (ing) => ing.name.toLowerCase() === value.trim().toLowerCase()
+      );
       if (matched) {
         item.ingredientId = matched.id;
         item.ingredientName = matched.name;
         item.unitSymbol = matched.unitSymbol;
         item.unitPrice = String(matched.pricePerUnit);
         item.subtotal = (parseFloat(item.quantity) || 0) * matched.pricePerUnit;
+      } else {
+        item.ingredientId = 0;
+        item.unitSymbol = "";
       }
     } else if (field === "quantity") {
       item.quantity = sanitizeDecimalInput(value);
@@ -602,17 +636,12 @@ export function PurchasesClient({
                   className="grid grid-cols-12 gap-2 items-center bg-muted/30 p-2 rounded-lg border"
                 >
                   <div className="col-span-5">
-                    <select
-                      className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
-                      value={row.ingredientId}
-                      onChange={(e) => handleItemChange(idx, "ingredientId", e.target.value)}
-                    >
-                      {ingredients.map((ing) => (
-                        <option key={ing.id} value={ing.id}>
-                          {ing.name} ({ing.unitSymbol})
-                        </option>
-                      ))}
-                    </select>
+                    <IngredientDatalistInput
+                      id={`purchase-ing-${idx}`}
+                      value={row.ingredientName}
+                      onChange={(val) => handleItemChange(idx, "ingredientName", val)}
+                      ingredients={ingredients}
+                    />
                   </div>
                   <div className="col-span-2">
                     <Input
@@ -755,17 +784,12 @@ export function PurchasesClient({
                   className="grid grid-cols-12 gap-2 items-center bg-muted/30 p-2 rounded-lg border"
                 >
                   <div className="col-span-5">
-                    <select
-                      className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
-                      value={row.ingredientId}
-                      onChange={(e) => handleItemChange(idx, "ingredientId", e.target.value)}
-                    >
-                      {ingredients.map((ing) => (
-                        <option key={ing.id} value={ing.id}>
-                          {ing.name} ({ing.unitSymbol})
-                        </option>
-                      ))}
-                    </select>
+                    <IngredientDatalistInput
+                      id={`purchase-ing-${idx}`}
+                      value={row.ingredientName}
+                      onChange={(val) => handleItemChange(idx, "ingredientName", val)}
+                      ingredients={ingredients}
+                    />
                   </div>
                   <div className="col-span-2">
                     <Input

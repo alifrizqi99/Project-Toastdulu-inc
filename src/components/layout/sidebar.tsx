@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,9 +10,9 @@ import {
   ShoppingCart,
   CookingPot,
   Wallet,
+  BarChart3,
   FileSpreadsheet,
   Settings,
-  Sandwich,
   LogOut,
   Menu,
 } from "lucide-react";
@@ -27,6 +28,7 @@ const navigation = [
   { name: "Pembelian", href: "/purchases", icon: ShoppingCart },
   { name: "Pemakaian", href: "/usages", icon: CookingPot },
   { name: "Keuangan", href: "/finance", icon: Wallet },
+  { name: "Diagram Keuangan", href: "/finance-chart", icon: BarChart3 },
   { name: "Laporan", href: "/reports", icon: FileSpreadsheet },
   { name: "Pengaturan", href: "/settings", icon: Settings },
 ];
@@ -66,17 +68,29 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={toggleSidebar}
-                className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 hover:bg-amber-500/25 active:scale-95 flex items-center justify-center font-bold transition-all shadow-sm group cursor-pointer"
+                className="w-10 h-10 rounded-xl overflow-hidden bg-[#fbf8f1] hover:ring-2 hover:ring-amber-500/40 active:scale-95 flex items-center justify-center transition-all shadow-sm group cursor-pointer border border-amber-500/20"
                 title="Buka / Perluas Sidebar"
               >
-                <Sandwich className="w-6 h-6 text-amber-600 group-hover:scale-110 transition-transform" />
+                <Image
+                  src="/logo/toastdulu-logo.jpg"
+                  alt="Logo toastdulu, inc."
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                />
               </button>
             </div>
           ) : (
             <div className="flex items-center justify-between px-2 py-1">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold shrink-0">
-                  <Sandwich className="w-6 h-6 text-amber-600" />
+                <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#fbf8f1] flex items-center justify-center shrink-0 border border-amber-500/20 shadow-sm">
+                  <Image
+                    src="/logo/toastdulu-logo.jpg"
+                    alt="Logo toastdulu, inc."
+                    width={40}
+                    height={40}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
                   <h1 className="font-bold text-lg leading-tight tracking-tight text-foreground">

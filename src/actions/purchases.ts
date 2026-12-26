@@ -229,6 +229,7 @@ export async function createPurchaseAction(input: PurchaseInput): Promise<{
     revalidatePath("/purchases");
     revalidatePath("/ingredients");
     revalidatePath("/finance");
+    revalidatePath("/finance-chart");
     revalidatePath("/dashboard");
     revalidatePath("/suppliers");
 
@@ -396,6 +397,7 @@ export async function updatePurchaseAction(
     revalidatePath("/purchases");
     revalidatePath("/ingredients");
     revalidatePath("/finance");
+    revalidatePath("/finance-chart");
     revalidatePath("/dashboard");
     revalidatePath("/suppliers");
 
@@ -471,6 +473,7 @@ export async function deletePurchaseAction(id: number): Promise<{
     revalidatePath("/purchases");
     revalidatePath("/ingredients");
     revalidatePath("/finance");
+    revalidatePath("/finance-chart");
     revalidatePath("/dashboard");
     revalidatePath("/suppliers");
 
