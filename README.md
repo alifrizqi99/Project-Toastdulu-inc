@@ -115,57 +115,6 @@ Sistem ini dikembangkan untuk menggantikan proses pencatatan tersebut melalui se
 - Pengubahan password.
 - Konfigurasi sistem.
 
-## ⚙️ Installation & Setup
-
-### 1. Clone Repository
-
-```bash
-git clone <repository-url>
-cd toast-inc
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure Environment Variables
-
-Buat file `.env` pada root project.
-
-```env
-DATABASE_URL="mysql://username:password@localhost:3306/toast_inc"
-```
-
-Sesuaikan username, password, dan database MySQL dengan konfigurasi lokal.
-
-Tambahkan environment variable lain sesuai kebutuhan autentikasi dan aplikasi.
-
-### 4. Setup Prisma
-
-```bash
-npx prisma generate
-```
-
-Untuk membuat database migration:
-
-```bash
-npx prisma migrate dev --name init
-```
-
-### 5. Run Development Server
-
-```bash
-npm run dev
-```
-
-Buka browser:
-
-```text
-http://localhost:3000
-```
-
 ## 🗄️ Database
 
 Database menggunakan MySQL dengan Prisma ORM.
@@ -217,12 +166,6 @@ Catatan: Laporan laba/rugi akuntansi perlu memperhitungkan persediaan dan harga 
 - Environment variables tidak boleh dimasukkan ke repository.
 - Gunakan transaksi database untuk operasi stok dan keuangan.
 - Batasi akses database dan API sesuai kebutuhan autentikasi.
-
-## 🚀 Development Status
-
-Project masih dalam tahap pengembangan.
-
-Lihat file [TODO.md](./TODO.md) untuk mengetahui daftar pekerjaan dan progres pengembangan.
 
 ## 👨‍💻 Project Information
 
